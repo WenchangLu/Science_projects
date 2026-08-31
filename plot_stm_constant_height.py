@@ -16,10 +16,8 @@ else:
     print("need the stm cube file")  
     exit(0)
 
-
-rho_iso = 5.0e-4
-xcells = 2
-ycells = 2
+xcells = 1
+ycells = 1
 
 rho_data_lines = [s for s in rho_data_lines if '#' not in s]
 num_atoms = int(rho_data_lines[0].split()[0])
@@ -51,12 +49,6 @@ zmax = float(max(atom_zpos))
 zmin = float(min(atom_zpos))
 z_length = vec[2][2] * nz
 
-z_vacuum = z_length -(zmax - zmin)
-z_stm_b = float(zmax + 2.0)
-z_stm_t = float(zmax + 0.5 * z_vacuum)
-iz_start = int(zmax/vec[2][2])
-iz_end = int( (z_stm_t)/vec[2][2])
-z_stm_ave = (z_stm_b + z_stm_t) * 0.5
 vol_data = ''.join(rho_data_lines[num_atoms+4:]).split()
 rho_1d = np.array(vol_data, dtype= float)
 
@@ -64,28 +56,13 @@ rho_3d = rho_1d.reshape(nx,ny,nz*real_or_complex)
 rho_xy = np.ndarray([nx,ny], dtype = float)
 
 
-#STM_mode = st.sidebar.radio("STM mode", ["constant current", "constant height"])
-STM_mode = "constant current"
+vol_data = ''.join(rho_data_lines[num_atoms+4:]).split()
+z_height = zmax + float(sys.argv[2])
+z_plane = int(z_height/vec[2][2])
+z_height = z_plane * vec[2][2] - zmax
+print("atom zmax zmin ", zmax, zmin, z_height)
 
-if STM_mode == "constant height":
-    z_height = st.sidebar.slider("choose the xy plane with z height", z_stm_b, z_stm_t, z_stm_b)
-    z_plane = int(z_height/vec[2][2])
-
-    rho_xy = rho_3d[:,:, z_plane]
-else:
-    rho_iso_min = float(max(rho_3d[:,:, iz_end].reshape(nx*ny)))
-    print("rho_isosurface maximum", rho_iso_min)
-    print("isosurface: ", rho_iso)
-    #print(rho_iso, iz_end)
-    for ix in range(nx):
-        for iy in range(ny):
-           for iz in range(iz_end, 0, -1):
-               if float(rho_3d[ix, iy, iz]) > rho_iso:
-                  iz_tem = iz
-                  break
-           height = float(iz_tem) + (rho_3d[ix,iy, iz_tem] - rho_iso)/(rho_3d[ix,iy,iz_tem] - rho_3d[ix,iy,iz_tem+1])       
-           rho_xy[ix][iy] = height * vec[2][2]
-           #print(ix,iy,iz_tem, rho_xy[ix][iy], rho_3d[ix,iy,iz_tem], rho_3d[ix,iy,iz_tem+1])
+rho_xy = rho_3d[:,:, z_plane]
 
  
 #color_map = st.sidebar.radio("color map", ["hot", "inferno", "Greys_r"])
@@ -117,6 +94,10 @@ cax = fig.add_axes([ax.get_position().x1+0.01,ax.get_position().y0,0.02,ax.get_p
 plt.colorbar(pos, cax=cax)
 
 
-fn=sys.argv[1].replace('cube', 'png')
+format(z_height, ".2f")
+       
+fn=sys.argv[1].replace('cube', 'height_'+ format(z_height, ".1f") + 'A.png')
+
+print(len(fn))
 plt.savefig(fn, format='png', dpi =600)
 

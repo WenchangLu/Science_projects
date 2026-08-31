@@ -1,5 +1,4 @@
 #!/usr/bin/python3
-
 import sys
 import os
 import math
@@ -8,12 +7,12 @@ import matplotlib.pyplot as plt
 from scipy.ndimage import gaussian_filter1d
 
 col_pick = [1,0,0] 
-dumping = 0.
+dumping = 0.2  # exp(- t/(dumping *T)  T the total time
 energy_range = [0.0,20.0]
 delta_e = 0.01
-gauss_sigma =10
+gauss_sigma =1
 # maximum steps to be postprocesing
-n_data_max = 5000
+n_data_max =10000
 
 if len(sys.argv) >1:
     f = open(sys.argv[1], 'r')
@@ -66,6 +65,7 @@ for ixyz in range(3):
     for i in range(n_data):
         line = all_lines[i + 3].split()
         dipole[i] = float(line[ixyz+1]) 
+        dipole[i] = dipole[i] - dipole[0]
           
     mean_dipole =  numpy.mean(dipole[0:n_data])
 
@@ -81,9 +81,8 @@ for ixyz in range(3):
     mean_dipole =  numpy.mean(dipole[0:n_data])
     for i in range(n_data):
         dipole[i] = (dipole[i] - mean_dipole) 
-
     for i in range(n_data):
-        dipole[i] = dipole[i] * math.exp(-float(i)/float(n_data) *dumping)
+        dipole[i] =  dipole[i] * math.exp(-float(i)/float(n_data) /dumping)
 
     fw = numpy.fft.rfft(dipole, n_data_tot)
       
@@ -96,14 +95,6 @@ for ixyz in range(3):
     #  rotate spectrum as in NWCHEM
     num_epoint = 0
     for i in range(len(fw)):
-        re = fw[i].real
-        im = fw[i].imag
-        r = math.sqrt (re**2 + im**2)
-        angle = abs (math.atan2 (im, re))
-        if angle > 3.1415927:
-          print(angle)
-          raise Exception ("atan2 out of range")
-        fw[i] = r * abs(math.cos(angle)) + abs(r*math.sin(angle)) * 1j
         if x[i] <= energy_range[1]:
             spectrum_i[i] += fw[i].imag/efield_max
             spectrum_r[i] += fw[i].real/efield_max
@@ -113,6 +104,9 @@ spectrum_r.resize(num_epoint)
 spectrum_i.resize(num_epoint)
     
 spectrum_rs = gaussian_filter1d(spectrum_r, gauss_sigma)
+min_spectrum =  numpy.min(spectrum_rs)
+if(min_spectrum < 0):
+    spectrum_rs -= min_spectrum;
 for i in range(1,num_epoint):
     if i*delta_e >= energy_range[0]:
         fout.write("%f  %f\n"%(i*delta_e, spectrum_rs[i]))
