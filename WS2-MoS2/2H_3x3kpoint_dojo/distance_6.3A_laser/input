@@ -1,0 +1,96 @@
+description="MoS2
+"  
+#******** REAL SPACE GRID ********   
+wavefunction_grid="28 28 180"  
+#wavefunction_grid="20 20 128"  
+potential_grid_refinement="2"  
+  
+#******* CONTROL OPTIONS *******  
+start_mode          ="LCAO Start"  
+#kohn_sham_solver    ="davidson"  
+subdiag_driver      ="auto"  
+#auto: if cuda available, use cusolver, otherwise use lapack for n<128 and scaplack for large system  
+tddft_mode = "vector potential"
+
+#cube_states_list = "24-33"
+tddft_laser_pulse = "true"
+tddft_laser_pulse_para = "1.8 20.0  2000.0"
+
+#tddft_mode = "EH pair"
+#tddft_ehpair = "4 1 0 2"
+processor_grid = "2 2 8 "
+#tddft_noscf = "true"
+compressed_infile = "false"
+compressed_outfile = "false"
+md_temperature = "1.00000000"
+
+#cube_states_list = "29-36"
+
+#verbose = "true"
+
+omp_threads_per_node = "1"
+rmg_threads_per_node = "1"
+
+
+tddft_tiledMM = "true"
+tddft_steps = "16000"
+tddft_energy = "true"
+max_md_steps = "1000"
+calculation_mode="TDDFT"
+calculation_mode="TDDFT CVE"
+#tddft_predictor = "true"
+#calculation_mode="Constant Volume And Energy"
+ionic_time_step = "1.0"
+#md_randomize_velocity="false"
+#tddft_noscf = "true"
+#tddft_tiledMM = "true"
+#tddft_floatprecision = "true"
+#scalapack_block_factor = "8"
+
+electric_field_tddft = "0.00 0.001 0.00 "
+tddft_time_step = "0.5"
+
+use_symmetry = "0"
+time_reversal = "false"
+
+
+unoccupied_states_per_kpoint = "38"
+
+  
+#********* K POINT SETUP *********  
+kpoint_mesh = "3 3 1"  
+kpoint_is_shift = "0 0 0"  
+  
+#******* Pseudopotentials *******   
+pseudo_dir = "/home/luw/ONCVPSP/dojo_LDA"
+pseudopotential = "
+W W.upf
+S S.upf
+Mo Mo.upf
+"
+#use Optimized Norm-Conserving Vanderbilt (ONCV) pseudopotenitals  
+#those pseudopotentials are built in with RMG  
+write_pseudopotential_plots ="False"  
+  
+#*****Exchange Correlation ******  
+exchange_correlation_type="LDA"
+#AUTO_XC: XC will be determined from pseudopotential  
+  
+#****  LATTICE and ATOMS  ****   
+bravais_lattice_type="None"  
+crds_units = "Angstrom"  
+lattice_units = "Angstrom"  
+lattice_vector="  
+ 3.157000000000e+00  0.000000000000e+00  0.000000000000e+00   
+ -1.578500000000e+00  2.734042199747e+00  0.000000000000e+00   
+ 0.000000000000e+00  0.000000000000e+00  2.0e+01   
+"  
+atomic_coordinate_type = "Absolute"
+atoms="  
+W   1.57850000000  0.911347399900   2.80000000000
+S -9.09402805053e-18   1.82269479980   1.26338946414
+S -9.09402805053e-18   1.82269479980   4.34064003371
+Mo -9.09402805053e-18   1.82269479980   9.10000000000
+S   1.57850000000  0.911347399800   7.56404832120
+S   1.57850000000  0.911347399800   10.6267340043
+"
